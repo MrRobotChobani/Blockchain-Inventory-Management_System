@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Record Submission</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px; /* Increased padding */
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 600px; /* Increased max-width */
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-top: 10px;
+            color: #666;
+        }
+
+        input,
+        select {
+            padding: 12px; /* Increased padding inside inputs */
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px; /* Increased font size inside inputs */
+        }
+
+        input[type="submit"],
+        button {
+            background-color: #007BFF;
+            color: white;
+            padding: 14px 24px; /* Increased padding inside buttons */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 16px; /* Increased font size inside buttons */
+        }
+
+        input[type="submit"]:hover,
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #response,
+        #terminalOutput {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            word-wrap: break-word;
+        }
+
+        #terminalOutput pre {
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Submit New Inventory Record</h1>
+        <form action="/submit" method="post" id="recordForm">
+            <label for="item">Item ID:</label>
+            <input type="text" id="item" name="item" required>
+
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" required>
+
+            <label for="price">Price:</label>
+            <input type="number" id="price" name="price" required>
+
+            <label for="inventory">Inventory Location:</label>
+            <select id="inventory" name="inventory" required>
+                <option value="A">Inventory A</option>
+                <option value="B">Inventory B</option>
+                <option value="C">Inventory C</option>
+                <option value="D">Inventory D</option>
+            </select>
+            <input type="submit" value="Submit Record">
+        </form>
+
+        <div id="response"></div>
+        <div id="terminalOutput"></div>
+
+        <a href="/query_form">
+            <button>Go to Query Form [Procurement]</button>
+        </a>
+    </div>
+
+    <script>
+        const form = document.getElementById('recordForm');
+        const responseDiv = document.getElementById('response');
+        const terminalOutputDiv = document.getElementById('terminalOutput');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+
+            fetch('/submit', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                let responseText = `<p>${data.message}</p>`;
+                if (data.consensus_result !== undefined) {
+                    responseText += `<p>Consensus Result: ${data.consensus_result}</p>`;
+                }
+                if (data.votes) {
+                    responseText += `<p>Votes:<ul>`;
+                    for (const node in data.votes) {
+                        responseText += `<li>${node}: ${data.votes[node]}</li>`;
+                    }
+                    responseText += `</ul></p>`;
+                }
+                if (data.record) {
+                    responseText += `<p>Record:<ul>`;
+                    for (const key in data.record) {
+                        responseText += `<li>${key}: ${data.record[key]}</li>`;
+                    }
+                    responseText += `</ul></p>`;
+                }
+                responseDiv.innerHTML = responseText;
+
+                if (data.logs) {
+                    terminalOutputDiv.innerHTML = `<p>Backend Output:</p><pre>${data.logs}</pre>`;
+                }
+
+                if (data.consensus_result) {
+                    form.reset();
+                }
+            })
+            .catch(error => {
+                responseDiv.innerHTML = `<p>Error: ${error}</p>`;
+            });
+        });
+        
+    </script>
+</body>
+
+</html>

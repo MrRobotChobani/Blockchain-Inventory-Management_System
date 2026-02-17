@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query Inventory</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px; /* Increased padding */
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 500px; /* Increased max-width */
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-top: 10px;
+            color: #666;
+        }
+
+        input {
+            padding: 12px; /* Increased padding inside input */
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px; /* Increased font size inside input */
+        }
+
+        input[type="submit"] {
+            background-color: #007BFF;
+            color: white;
+            padding: 14px 24px; /* Increased padding inside button */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 16px; /* Increased font size inside button */
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        #response,
+        #terminalOutput {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            word-wrap: break-word;
+        }
+
+        #terminalOutput pre {
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Query Inventory</h1>
+        <form action="/query" method="post" id="queryForm">
+            <label for="item_id">Enter Item ID:</label>
+            <input type="text" id="item_id" name="item_id" placeholder="e.g., 002" required>
+            <input type="submit" value="Search Inventory">
+        </form>
+        <div id="response"></div>
+        <div id="terminalOutput"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('queryForm');
+        const responseDiv = document.getElementById('response');
+        const terminalOutputDiv = document.getElementById('terminalOutput');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+
+            fetch('/query', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                let responseText = `<p>${data.message}</p>`;
+                if (data.item_id) {
+                    responseText += `<p>Item ID: ${data.item_id}</p>`;
+                }
+                if (data.quantity) {
+                    responseText += `<p>Quantity: ${data.quantity}</p>`;
+                }
+                if (data.price) {
+                    responseText += `<p>Price: ${data.price}</p>`;
+                }
+                if (data.location) {
+                    responseText += `<p>Location: ${data.location}</p>`;
+                }
+                if (data.verification_status) {
+                    responseText += `<p>Verification Status: ${data.verification_status}</p>`;
+                }
+                responseDiv.innerHTML = responseText;
+
+                if (data.logs) {
+                    terminalOutputDiv.innerHTML = `<p>Backend Output:</p><pre>${data.logs}</pre>`;
+                }
+
+                if (data.consensus_result) {
+                    form.reset();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                responseDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+            });
+        });
+    </script>
+</body>
+
+</html>
