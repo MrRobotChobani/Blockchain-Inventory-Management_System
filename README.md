@@ -2,6 +2,10 @@
 
 This project implements a simplified blockchain-based inventory management system with RSA digital signatures and a Proof of Authority (PoA) consensus mechanism.
 
+## Collaboration Notice
+This project was developed as a university group assignment with a partner.
+This repository contains my version of the implementation and is published for portfolio purposes.
+
 ## Features
 
 * **RSA Digital Signatures:** Ensures the authenticity and integrity of inventory records.
